@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Frases que Transformam</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Crimson+Pro:wght@300;400&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0a0a0f;
+    --gold: #c9a84c;
+    --gold-light: #e8c97a;
+    --gold-dim: #7a6330;
+    --white: #f0ece0;
+    --white-dim: #a09880;
+    --accent: #1a1a28;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--white);
+    font-family: 'Crimson Pro', serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    position: relative;
+  }
+
+  /* Background animated grain */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    opacity: 0.4;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* Radial glow */
+  .glow {
+    position: fixed;
+    width: 600px;
+    height: 600px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(201,168,76,0.07) 0%, transparent 70%);
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    animation: pulse-glow 4s ease-in-out infinite;
+    z-index: 0;
+  }
+
+  @keyframes pulse-glow {
+    0%, 100% { transform: translate(-50%, -50%) scale(1); opacity: 0.6; }
+    50% { transform: translate(-50%, -50%) scale(1.15); opacity: 1; }
+  }
+
+  .container {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 480px;
+    padding: 2rem 1.8rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2.5rem;
+    min-height: 100vh;
+    justify-content: center;
+  }
+
+  /* Header */
+  .header {
+    text-align: center;
+    animation: fade-down 0.8s ease both;
+  }
+
+  .header h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.1rem;
+    font-weight: 400;
+    letter-spacing: 0.35em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 0.3rem;
+  }
+
+  .header .line {
+    width: 60px;
+    height: 1px;
+    background: linear-gradient(to right, transparent, var(--gold), transparent);
+    margin: 0.6rem auto;
+  }
+
+  /* Category pills */
+  .categories {
+    display: flex;
+    gap: 0.6rem;
+    flex-wrap: wrap;
+    justify-content: center;
+    animation: fade-up 0.8s 0.1s ease both;
+  }
+
+  .pill {
+    padding: 0.35rem 1rem;
+    border: 1px solid var(--gold-dim);
+    border-radius: 999px;
+    font-size: 0.78rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--white-dim);
+    cursor: pointer;
+    transition: all 0.25s ease;
+    background: transparent;
+    font-family: 'Crimson Pro', serif;
+  }
+
+  .pill:hover, .pill.active {
+    border-color: var(--gold);
+    color: var(--gold);
+    background: rgba(201,168,76,0.07);
+  }
+
+  /* Quote card */
+  .card {
+    width: 100%;
+    background: linear-gradient(135deg, rgba(26,26,40,0.9), rgba(10,10,20,0.95));
+    border: 1px solid rgba(201,168,76,0.2);
+    border-radius: 4px;
+    padding: 2.8rem 2.2rem;
+    position: relative;
+    animation: fade-up 0.8s 0.2s ease both;
+    min-height: 240px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    box-shadow: 0 0 60px rgba(0,0,0,0.5), inset 0 1px 0 rgba(201,168,76,0.1);
+  }
+
+  .card::before {
+    content: '\201C';
+    font-family: 'Playfair Display', serif;
+    font-size: 8rem;
+    color: rgba(201,168,76,0.08);
+    position: absolute;
+    top: -1.5rem;
+    left: 1.2rem;
+    line-height: 1;
+    pointer-events: none;
+  }
+
+  .card-category {
+    font-size: 0.7rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 1.2rem;
+    opacity: 0.8;
+  }
+
+  .quote-text {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.35rem;
+    line-height: 1.65;
+    color: var(--white);
+    font-style: italic;
+    transition: opacity 0.4s ease, transform 0.4s ease;
+  }
+
+  .quote-text.fade-out {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  .quote-author {
+    margin-top: 1.5rem;
+    font-size: 0.85rem;
+    color: var(--gold-light);
+    letter-spacing: 0.1em;
+    font-style: normal;
+    transition: opacity 0.4s ease;
+  }
+
+  .quote-author.fade-out { opacity: 0; }
+
+  /* Corner ornaments */
+  .card .corner {
+    position: absolute;
+    width: 18px;
+    height: 18px;
+    border-color: var(--gold-dim);
+    border-style: solid;
+    opacity: 0.5;
+  }
+  .corner.tl { top: 10px; left: 10px; border-width: 1px 0 0 1px; }
+  .corner.tr { top: 10px; right: 10px; border-width: 1px 1px 0 0; }
+  .corner.bl { bottom: 10px; left: 10px; border-width: 0 0 1px 1px; }
+  .corner.br { bottom: 10px; right: 10px; border-width: 0 1px 1px 0; }
+
+  /* Counter */
+  .counter {
+    font-size: 0.75rem;
+    letter-spacing: 0.2em;
+    color: var(--white-dim);
+    opacity: 0.5;
+  }
+
+  /* Button */
+  .btn-next {
+    background: transparent;
+    border: 1px solid var(--gold);
+    color: var(--gold);
+    font-family: 'Playfair Display', serif;
+    font-size: 0.9rem;
+    letter-spacing: 0.2em;
+    padding: 0.85rem 2.5rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+    animation: fade-up 0.8s 0.3s ease both;
+  }
+
+  .btn-next::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--gold);
+    transform: translateX(-101%);
+    transition: transform 0.3s ease;
+    z-index: -1;
+  }
+
+  .btn-next:hover {
+    color: var(--bg);
+  }
+
+  .btn-next:hover::after {
+    transform: translateX(0);
+  }
+
+  .btn-next:active {
+    transform: scale(0.97);
+  }
+
+  /* Auto toggle */
+  .auto-row {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    animation: fade-up 0.8s 0.4s ease both;
+  }
+
+  .auto-label {
+    font-size: 0.78rem;
+    letter-spacing: 0.1em;
+    color: var(--white-dim);
+    text-transform: uppercase;
+  }
+
+  .toggle {
+    width: 42px;
+    height: 22px;
+    background: var(--accent);
+    border: 1px solid var(--gold-dim);
+    border-radius: 999px;
+    cursor: pointer;
+    position: relative;
+    transition: background 0.3s ease, border-color 0.3s ease;
+  }
+
+  .toggle.on {
+    background: rgba(201,168,76,0.2);
+    border-color: var(--gold);
+  }
+
+  .toggle::after {
+    content: '';
+    position: absolute;
+    width: 14px;
+    height: 14px;
+    background: var(--gold-dim);
+    border-radius: 50%;
+    top: 3px;
+    left: 3px;
+    transition: transform 0.3s ease, background 0.3s ease;
+  }
+
+  .toggle.on::after {
+    transform: translateX(20px);
+    background: var(--gold);
+  }
+
+  /* Progress bar */
+  .progress-bar {
+    width: 100%;
+    height: 1px;
+    background: rgba(201,168,76,0.1);
+    position: relative;
+    overflow: hidden;
+    animation: fade-up 0.8s 0.4s ease both;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(to right, var(--gold-dim), var(--gold));
+    width: 0%;
+    transition: width linear;
+  }
+
+  /* Animations */
+  @keyframes fade-down {
+    from { opacity: 0; transform: translateY(-20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes fade-up {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @media (max-width: 360px) {
+    .quote-text { font-size: 1.15rem; }
+    .card { padding: 2rem 1.5rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="glow"></div>
+
+<div class="container">
+
+  <div class="header">
+    <h1>Frases que Transformam</h1>
+    <div class="line"></div>
+  </div>
+
+  <div class="categories">
+    <button class="pill active" onclick="setCategory('todas')">Todas</button>
+    <button class="pill" onclick="setCategory('motivacao')">Motivação</button>
+    <button class="pill" onclick="setCategory('liderança')">Liderança</button>
+    <button class="pill" onclick="setCategory('maquiavel')">Maquiavel</button>
+
+  </div>
+
+  <div class="card">
+    <div class="corner tl"></div>
+    <div class="corner tr"></div>
+    <div class="corner bl"></div>
+    <div class="corner br"></div>
+    <div class="card-category" id="cat-label">MOTIVAÇÃO</div>
+    <div class="quote-text" id="quote-text">Carregando...</div>
+    <div class="quote-author" id="quote-author">— Autor</div>
+  </div>
+
+  <div class="counter" id="counter">1 / 1</div>
+
+  <button class="btn-next" onclick="nextQuote()">PRÓXIMA FRASE</button>
+
+  <div class="auto-row">
+    <span class="auto-label">Auto</span>
+    <div class="toggle" id="toggle" onclick="toggleAuto()"></div>
+  </div>
+
+  <div class="progress-bar">
+    <div class="progress-fill" id="progress-fill"></div>
+  </div>
+
+</div>
+
+<script>
+const frases = [
+  // Motivação
+  { text: "O sucesso é a soma de pequenos esforços repetidos dia após dia.", author: "Robert Collier", cat: "motivacao" },
+  { text: "Não espere por uma crise para descobrir o que é importante em sua vida.", author: "Platão", cat: "motivacao" },
+  { text: "A única maneira de fazer um excelente trabalho é amar o que você faz.", author: "Steve Jobs", cat: "motivacao" },
+  { text: "Você não falhou. Apenas descobriu dez mil maneiras que não funcionam.", author: "Thomas Edison", cat: "motivacao" },
+  { text: "A jornada de mil milhas começa com um único passo.", author: "Lao Tzu", cat: "motivacao" },
+  { text: "Acredite que você pode e você já está no meio do caminho.", author: "Theodore Roosevelt", cat: "motivacao" },
+  { text: "O futuro pertence àqueles que acreditam na beleza de seus sonhos.", author: "Eleanor Roosevelt", cat: "motivacao" },
+  { text: "Não é o mais forte que sobrevive, nem o mais inteligente. É o mais adaptável à mudança.", author: "Charles Darwin", cat: "motivacao" },
+  { text: "Tudo parece impossível até que seja feito.", author: "Nelson Mandela", cat: "motivacao" },
+  { text: "Comece onde você está. Use o que você tem. Faça o que você pode.", author: "Arthur Ashe", cat: "motivacao" },
+
+  // Liderança
+  { text: "Um líder é aquele que conhece o caminho, percorre o caminho e mostra o caminho.", author: "John C. Maxwell", cat: "liderança" },
+  { text: "A tarefa da liderança não é colocar grandeza nas pessoas, mas extraí-la, pois ela já está lá.", author: "John Buchan", cat: "liderança" },
+  { text: "Liderança é a arte de fazer com que outra pessoa faça algo que você quer que seja feito porque ela quer fazê-lo.", author: "Dwight Eisenhower", cat: "liderança" },
+  { text: "O melhor líder é aquele que faz com que as pessoas digam: nós mesmos fizemos isso.", author: "Lao Tzu", cat: "liderança" },
+  { text: "Antes de ser um líder, o sucesso é sobre crescer a si mesmo. Quando você se torna um líder, o sucesso é sobre crescer os outros.", author: "Jack Welch", cat: "liderança" },
+  { text: "Inovação distingue um líder de um seguidor.", author: "Steve Jobs", cat: "liderança" },
+  { text: "Um grande líder não é necessariamente aquele que faz as maiores coisas. É aquele que faz as pessoas fazerem as maiores coisas.", author: "Ronald Reagan", cat: "liderança" },
+  { text: "A coragem é a primeira das qualidades humanas porque garante todas as outras.", author: "Winston Churchill", cat: "liderança" },
+  { text: "Lidere com o exemplo. Os outros seguirão.", author: "Albert Schweitzer", cat: "liderança" },
+  { text: "O verdadeiro teste de liderança é como você funciona em uma crise.", author: "Brian Tracy", cat: "liderança" },
+
+  // Maquiavel
+  { text: "É melhor ser temido do que amado, se não se pode ser ambos.", author: "Nicolau Maquiavel", cat: "maquiavel" },
+  { text: "O fim justifica os meios.", author: "Nicolau Maquiavel", cat: "maquiavel" },
+  { text: "Os homens esquecem mais rapidamente a morte do pai do que a perda do patrimônio.", author: "Nicolau Maquiavel", cat: "maquiavel" },
+  { text: "Nunca tente ganhar pela força o que pode ser conquistado pela astúcia.", author: "Nicolau Maquiavel", cat: "maquiavel" },
+  { text: "O príncipe que se apoia nos homens perece; o que se apoia nas fortalezas, esse sim sobrevive.", author: "Nicolau Maquiavel", cat: "maquiavel" },
+  { text: "Quem deseja ser um leão de dia deve ser uma raposa à noite.", author: "Nicolau Maquiavel", cat: "maquiavel" },
+  { text: "O maior inimigo de um homem é ele mesmo.", author: "Nicolau Maquiavel", cat: "maquiavel" },
+  { text: "Todo poder vem do povo, mesmo que o povo não perceba.", author: "Nicolau Maquiavel", cat: "maquiavel" },
+  { text: "Não existe nada mais difícil de conduzir, mais perigoso de implementar, do que liderar uma nova ordem das coisas.", author: "Nicolau Maquiavel", cat: "maquiavel" },
+  { text: "A sabedoria consiste em saber distinguir a natureza dos problemas e escolher o menor dos males.", author: "Nicolau Maquiavel", cat: "maquiavel" },
+  { text: "Os homens são governados por dois motivos principais: amor e medo.", author: "Nicolau Maquiavel", cat: "maquiavel" },
+  { text: "Aquele que não prevê os males a tempo, quando chegam, não tem mais como remediar.", author: "Nicolau Maquiavel", cat: "maquiavel" },
+
+];
+
+let currentCategory = 'todas';
+let filteredQuotes = [];
+let currentIndex = 0;
+let autoTimer = null;
+let isAuto = false;
+const AUTO_DURATION = 8000;
+
+const catLabels = { motivacao: 'MOTIVAÇÃO', 'liderança': 'LIDERANÇA', maquiavel: 'MAQUIAVEL' };
+
+function setCategory(cat) {
+  currentCategory = cat;
+  document.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
+  event.target.classList.add('active');
+  filteredQuotes = cat === 'todas' ? [...frases] : frases.filter(f => f.cat === cat);
+  shuffle(filteredQuotes);
+  currentIndex = 0;
+  showQuote(false);
+}
+
+function shuffle(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+}
+
+function showQuote(animate = true) {
+  const q = filteredQuotes[currentIndex];
+  const textEl = document.getElementById('quote-text');
+  const authorEl = document.getElementById('quote-author');
+  const catEl = document.getElementById('cat-label');
+  const counter = document.getElementById('counter');
+
+  if (animate) {
+    textEl.classList.add('fade-out');
+    authorEl.classList.add('fade-out');
+    setTimeout(() => {
+      textEl.textContent = q.text;
+      authorEl.textContent = '— ' + q.author;
+      catEl.textContent = catLabels[q.cat] || q.cat.toUpperCase();
+      textEl.classList.remove('fade-out');
+      authorEl.classList.remove('fade-out');
+    }, 400);
+  } else {
+    textEl.textContent = q.text;
+    authorEl.textContent = '— ' + q.author;
+    catEl.textContent = catLabels[q.cat] || q.cat.toUpperCase();
+  }
+  counter.textContent = (currentIndex + 1) + ' / ' + filteredQuotes.length;
+  resetProgress();
+}
+
+function nextQuote() {
+  currentIndex = (currentIndex + 1) % filteredQuotes.length;
+  showQuote(true);
+  if (isAuto) startAutoTimer();
+}
+
+function toggleAuto() {
+  isAuto = !isAuto;
+  document.getElementById('toggle').classList.toggle('on', isAuto);
+  if (isAuto) startAutoTimer();
+  else { clearTimeout(autoTimer); resetProgress(); }
+}
+
+function startAutoTimer() {
+  clearTimeout(autoTimer);
+  const fill = document.getElementById('progress-fill');
+  fill.style.transition = 'none';
+  fill.style.width = '0%';
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      fill.style.transition = `width ${AUTO_DURATION}ms linear`;
+      fill.style.width = '100%';
+    });
+  });
+  autoTimer = setTimeout(() => { if (isAuto) nextQuote(); }, AUTO_DURATION);
+}
+
+function resetProgress() {
+  const fill = document.getElementById('progress-fill');
+  fill.style.transition = 'none';
+  fill.style.width = '0%';
+}
+
+// Init
+filteredQuotes = [...frases];
+shuffle(filteredQuotes);
+showQuote(false);
+</script>
+</body>
+</html>
